@@ -1,8 +1,23 @@
 namespace pact
 
-pub fn to_bitstr_u8(val: u8) -> str {
+pub fn bin_width_u(val: u64) -> u64 {
+    let out: u64 = 1
+    let rest = val >> 1
+    while rest > 0 {
+        out += 1
+        rest >>= 1
+    }
+    out
+}
+
+pub fn to_bitstr_u(val: u64, size: u64 = 0) -> str {
     let out: str = ""
-    let i: u8 = 8
+    let i: u64 = 0
+    if (size == 0) {
+        i = bin_width_u(val)
+    } else {
+        i = size
+    }
     while i > 0 {
         i -= 1
         let bit = (val >> i) & 1
@@ -11,10 +26,15 @@ pub fn to_bitstr_u8(val: u8) -> str {
     out
 }
 
-pub fn to_bitvec_u8(val: u8) -> Vec<u8> {
+pub fn to_bitvec_u(val: u64, size: u64 = 0) -> Vec<u8> {
     let out: Vec<u8> = []
+    let i: u64 = 0
     let bitstr: str = ""
-    let i: u8 = 8
+    if size == 0 {
+        i = bin_width_u(val)
+    } else {
+        i = size
+    }
     while i > 0 {
         i -= 1
         let bit = (val >> i) & 1
@@ -26,20 +46,41 @@ pub fn to_bitvec_u8(val: u8) -> Vec<u8> {
     out
 }
 
-pub fn xor_u8(in: u8, key: u8) -> str {
-    let out: str = ""  
-    let invec: Vec<u8> = to_bitvec_u8(in)
-    let keyvec: Vec<u8> = to_bitvec_u8(key)
-    for i in 0..invec.len() {
-        if invec[i] == keyvec[i] {
-            out.push("0")
-        } else {
-            out.push("1")
-        }
+pub fn xor_u(in: u64, key: u64, size: u64 = 0) -> str {
+    let out: str = ""
+    if size == 0 {
+        out = to_bitstr_u(in ^ key, bin_width_u(in ^ key))
+    } else {
+        out = to_bitstr_u(in ^ key, size)
     }
     out
 }
 
-test "xor" {
-    assert xor_u8(11, 6) == "00001101"
+
+
+
+test "binary width unsigned" {
+    assert bin_width_u(64) == 7
+    assert bin_width_u(457) == 9
+}
+
+test "convert to bit string unsigned" {
+    assert to_bitstr_u(64) == "1000000"
+    assert to_bitstr_u(64, 10) == "0001000000"
+    assert to_bitstr_u(457) == "111001001"
+    assert to_bitstr_u(457, 4) == "1001"
+}
+
+test "convert to bit vector unsigned" {
+    assert to_bitvec_u(64) == [1,0,0,0,0,0,0]
+    assert to_bitvec_u(64, 10) == [0,0,0,1,0,0,0,0,0,0]
+    assert to_bitvec_u(457) == [1,1,1,0,0,1,0,0,1]
+    assert to_bitvec_u(457, 4) == [1,0,0,1]
+}
+
+test "XOR encrypt unsigned" {
+    assert xor_u(11, 6) == "1101"
+    assert xor_u(11, 6, 10) == "0000001101"
+    assert xor_u(457, 12) == "111000101"
+    assert xor_u(457, 12, 5) == "00101"
 }
