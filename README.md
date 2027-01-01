@@ -15,4 +15,4 @@ This package contains the following functions as of v0.1.0:
 
 <hr>
 
-`xor_u8(in: u8, key: u8) -> str`: Encrypts a u8 variable value using [XOR Encryption](https://en.wikipedia.org/wiki/XOR_cipher) with a u8 key. For example `xor_u8(11, 6) returns `"00001101"`.
+`xor_u8(in: u8, key: u8) -> str`: Encrypts a u8 variable value using [XOR Encryption](https://en.wikipedia.org/wiki/XOR_cipher) with a u8 key. For example `xor_u8(11, 6)` returns `"00001101"`.
