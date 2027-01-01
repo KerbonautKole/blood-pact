@@ -1,0 +1,45 @@
+namespace pact
+
+pub fn to_bitstr_u8(val: u8) -> str {
+    let out: str = ""
+    let i: u8 = 8
+    while i > 0 {
+        i -= 1
+        let bit = (val >> i) & 1
+        out.push("$bit")
+    }
+    out
+}
+
+pub fn to_bitvec_u8(val: u8) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let bitstr: str = ""
+    let i: u8 = 8
+    while i > 0 {
+        i -= 1
+        let bit = (val >> i) & 1
+        bitstr.push("$bit")
+    }
+    for i in 0..bitstr.len() {
+        out.push(bitstr.byte(i) - 48)
+    }
+    out
+}
+
+pub fn xor_u8(in: u8, key: u8) -> str {
+    let out: str = ""  
+    let invec: Vec<u8> = to_bitvec_u8(in)
+    let keyvec: Vec<u8> = to_bitvec_u8(key)
+    for i in 0..invec.len() {
+        if invec[i] == keyvec[i] {
+            out.push("0")
+        } else {
+            out.push("1")
+        }
+    }
+    out
+}
+
+test "xor" {
+    assert xor_u8(11, 6) == "00001101"
+}
